@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Health Tracker — Clickable Prototype</title>
+<style>
+  :root{
+    --green-900:#0f5132;
+    --green-700:#16a34a;
+    --green-600:#22c55e;
+    --green-100:#dcfce7;
+    --green-50:#f0fdf4;
+    --ink:#1e293b;
+    --sub:#64748b;
+    --line:#e6ebe8;
+    --card:#ffffff;
+    --bg:#f4f7f5;
+    --red:#ef4444;
+    --blue:#3b82f6;
+    --amber:#f59e0b;
+    --purple:#8b5cf6;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, #eafaf0 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #eafaf0 0%, transparent 45%),
+      var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-icon{
+    width:38px;height:38px;border-radius:12px;
+    background:linear-gradient(135deg,var(--green-600),var(--green-900));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;
+  }
+  .brand h1{font-size:19px;margin:0;letter-spacing:-0.01em;}
+  .brand span{display:block;font-size:11.5px;color:var(--sub);font-weight:500;}
+
+  .steps{display:flex;gap:6px;flex-wrap:wrap;}
+  .step-btn{
+    border:1px solid var(--line); background:#fff; color:var(--sub);
+    font-size:11.5px; font-weight:600; padding:7px 11px; border-radius:999px; cursor:pointer;
+    transition:.15s; white-space:nowrap;
+  }
+  .step-btn:hover{border-color:var(--green-600); color:var(--green-700);}
+  .step-btn.active{background:var(--green-700); color:#fff; border-color:var(--green-700);}
+
+  .stage{
+    display:flex; gap:26px; align-items:flex-start; justify-content:center; margin-top:26px;
+  }
+  .phone-shell{
+    width:340px; min-width:340px; height:700px;
+    background:#0d1414; border-radius:46px; padding:12px;
+    box-shadow:0 30px 60px -20px rgba(15,40,25,.35), 0 0 0 2px #0d1414;
+    position:relative;
+  }
+  .notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:120px; height:22px; background:#0d1414; border-radius:0 0 16px 16px; z-index:5;
+  }
+  .screen{
+    width:100%; height:100%; background:var(--card); border-radius:34px; overflow:hidden;
+    position:relative; display:flex; flex-direction:column;
+  }
+  .statusbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 20px 4px; font-size:13px; font-weight:600; color:var(--ink); flex:0 0 auto;
+  }
+  .statusbar .icons{display:flex; gap:5px; align-items:center; font-size:12px;}
+  .screen-body{flex:1; overflow-y:auto; padding:6px 18px 14px; scrollbar-width:none;}
+  .screen-body::-webkit-scrollbar{display:none;}
+
+  /* bottom nav */
+  .bottomnav{
+    flex:0 0 auto; display:flex; justify-content:space-around; align-items:center;
+    padding:9px 6px 14px; border-top:1px solid var(--line); background:#fff;
+  }
+  .navitem{
+    display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer;
+    color:var(--sub); font-size:9.5px; font-weight:600; background:none; border:none;
+    padding:2px 6px;
+  }
+  .navitem svg{width:20px;height:20px;}
+  .navitem.active{color:var(--green-700);}
+
+  /* Login screen */
+  .login-hero{
+    height:230px; border-radius:20px; margin:6px 0 18px;
+    background:linear-gradient(160deg,#eaf3ff 0%, var(--green-50) 100%);
+    display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+  }
+  .login-hero svg{width:130px;}
+  h2.title{font-size:21px; margin:0 0 2px;}
+  p.subtle{color:var(--sub); font-size:13px; margin:0 0 18px;}
+  .field{
+    width:100%; padding:13px 15px; border-radius:13px; border:1.5px solid var(--line);
+    font-size:14px; margin-bottom:12px; background:#fafcfb; color:var(--ink); position:relative;
+    font-family:inherit; outline:none; transition:.15s;
+  }
+  input.field{-webkit-appearance:none; appearance:none;}
+  input.field::placeholder{color:#9aa5a0;}
+  input.field:focus{border-color:var(--green-600); background:#fff; box-shadow:0 0 0 3px rgba(34,197,94,.12);}
+  .field-wrap{position:relative;}
+  .field-wrap .field{padding-right:42px;}
+  .field-wrap .eye{position:absolute; right:14px; top:14px; color:var(--sub); font-size:14px; cursor:pointer;}
+  .forgot{text-align:right; font-size:12px; color:var(--green-700); font-weight:600; margin:-6px 0 16px; cursor:pointer;}
+  .btn-primary{
+    width:100%; background:linear-gradient(135deg,var(--green-600),var(--green-700)); color:#fff;
+    border:none; padding:14px; border-radius:13px; font-size:14.5px; font-weight:700; cursor:pointer;
+    box-shadow:0 10px 20px -8px rgba(22,163,74,.55); transition:.15s;
+  }
+  .btn-primary:hover{filter:brightness(1.05); transform:translateY(-1px);}
+  .divider-text{display:flex; align-items:center; gap:10px; color:var(--sub); font-size:11.5px; margin:18px 0;}
+  .divider-text::before,.divider-text::after{content:"";flex:1;height:1px;background:var(--line);}
+  .oauth-row{display:flex; gap:10px;}
+  .oauth-btn{
+    flex:1; border:1.5px solid var(--line); background:#fff; padding:11px; border-radius:12px;
+    font-weight:700; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .signup-line{text-align:center; font-size:12.5px; color:var(--sub); margin-top:20px;}
+  .signup-line b{color:var(--green-700); cursor:pointer;}
+
+  /* Dashboard */
+  .hello-row{display:flex; justify-content:space-between; align-items:center; padding:10px 2px 14px;}
+  .hello-row h2{margin:0; font-size:19px;}
+  .hello-row p{margin:2px 0 0; font-size:12.5px; color:var(--sub);}
+  .bell{
+    width:36px;height:36px;border-radius:50%;background:var(--green-50); display:flex; align-items:center; justify-content:center; cursor:pointer;
+    border:1px solid var(--green-100); position:relative;
+  }
+  .bell::after{content:"";position:absolute; top:7px; right:8px; width:7px; height:7px; border-radius:50%; background:var(--red); border:1.5px solid #fff;}
+
+  .summary-card{
+    background:linear-gradient(150deg,var(--green-700),var(--green-900)); border-radius:20px; padding:16px 18px 18px;
+    color:#fff; margin-bottom:14px; cursor:pointer;
+  }
+  .summary-top{display:flex; justify-content:space-between; align-items:center; font-size:12px; opacity:.9;}
+  .ring-row{display:flex; align-items:center; gap:16px; margin-top:8px;}
+  .ring{width:96px;height:96px;flex:0 0 auto;}
+  .steps-num{font-size:24px; font-weight:800;}
+  .steps-lbl{font-size:11px; opacity:.85;}
+  .mini-stats{display:flex; flex-direction:column; gap:8px; font-size:12px;}
+  .mini-stats div{display:flex; align-items:center; gap:6px; opacity:.95;}
+
+  .stat-row{display:flex; gap:10px; margin-bottom:14px;}
+  .stat-card{
+    flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:11px 12px; cursor:pointer;
+    transition:.15s;
+  }
+  .stat-card:hover{border-color:var(--green-600); transform:translateY(-1px);}
+  .stat-card .lbl{font-size:10.5px; color:var(--sub); font-weight:600; display:flex; align-items:center; gap:5px; margin-bottom:5px;}
+  .stat-card .val{font-size:14.5px; font-weight:800;}
+  .stat-card .sub2{font-size:10px; color:var(--sub);}
+
+  h3.section{font-size:13.5px; margin:12px 2px 8px; color:var(--ink); font-weight:700;}
+  .activity-item{
+    display:flex; align-items:center; gap:11px; background:var(--card); border:1px solid var(--line);
+    border-radius:15px; padding:11px 12px; margin-bottom:9px; cursor:pointer; transition:.15s;
+  }
+  .activity-item:hover{border-color:var(--green-600);}
+  .a-icon{
+    width:38px;height:38px;border-radius:11px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; font-size:16px;
+  }
+  .a-info{flex:1;}
+  .a-info b{display:block; font-size:13px;}
+  .a-info span{font-size:11px; color:var(--sub);}
+  .a-time{font-size:10.5px; color:var(--sub); font-weight:600;}
+  .check-badge{
+    width:22px;height:22px;border-radius:50%; background:var(--green-600); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px;
+  }
+
+  .fab-add{
+    width:100%; background:var(--green-700); color:#fff; border:none; padding:13px; border-radius:14px;
+    font-weight:700; font-size:13.5px; margin-top:6px; cursor:pointer; display:flex; gap:8px; align-items:center; justify-content:center;
+  }
+
+  /* Activity tracking */
+  .week-row{display:flex; justify-content:space-between; margin:10px 0 16px;}
+  .day-chip{
+    width:32px; text-align:center; font-size:11px; color:var(--sub); cursor:pointer; padding:6px 0; border-radius:10px;
+  }
+  .day-chip .num{display:block; font-weight:700; font-size:13px; color:var(--ink); margin-top:3px;}
+  .day-chip.active{background:var(--green-700); color:#fff;}
+  .day-chip.active .num{color:#fff;}
+
+  /* Add exercise */
+  .header-row{display:flex; align-items:center; gap:10px; padding:10px 2px 14px;}
+  .back-circle{
+    width:32px;height:32px; border-radius:50%; background:var(--green-50); display:flex; align-items:center; justify-content:center; cursor:pointer; border:1px solid var(--green-100);
+  }
+  .header-row h2{font-size:16px; margin:0;}
+  .type-grid{display:flex; gap:10px; margin-bottom:16px; justify-content:space-between;}
+  .type-item{
+    display:flex; flex-direction:column; align-items:center; gap:6px; font-size:10.5px; color:var(--sub); font-weight:600; cursor:pointer;
+  }
+  .type-circle{
+    width:52px;height:52px;border-radius:50%; background:var(--green-50); display:flex; align-items:center; justify-content:center; font-size:20px; border:2px solid transparent; transition:.15s;
+  }
+  .type-item.active .type-circle{background:var(--green-700); color:#fff; border-color:var(--green-700);}
+  .type-item.active{color:var(--green-700);}
+  label.flabel{font-size:11.5px; font-weight:700; color:var(--ink); margin-bottom:6px; display:block;}
+  .field-group{margin-bottom:13px;}
+
+  /* Nutrition */
+  .tab-row{display:flex; gap:18px; border-bottom:1px solid var(--line); margin-bottom:14px;}
+  .tab{font-size:13px; font-weight:700; color:var(--sub); padding-bottom:9px; cursor:pointer; border-bottom:2px solid transparent;}
+  .tab.active{color:var(--green-700); border-color:var(--green-700);}
+  .macro-legend{display:flex; flex-direction:column; gap:9px; font-size:11.5px;}
+  .macro-legend .dot{width:8px;height:8px;border-radius:50%; display:inline-block; margin-right:6px;}
+  .meal-item{
+    display:flex; align-items:center; gap:11px; background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:10px 12px; margin-bottom:9px; cursor:pointer;
+  }
+  .meal-item:hover{border-color:var(--green-600);}
+
+  /* sleep */
+  .date-nav{display:flex; align-items:center; justify-content:space-between; margin:6px 0 16px;}
+  .date-nav span{font-weight:700; font-size:13.5px;}
+  .arrow-btn{cursor:pointer; color:var(--sub); font-size:16px; padding:4px 8px;}
+  .bar-mini{display:flex; align-items:center; justify-content:space-between; font-size:11.5px; color:var(--sub); background:var(--green-50); border-radius:12px; padding:10px 14px; margin-bottom:14px;}
+  .stage-row{display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:12px;}
+  .stage-bar-bg{flex:1; height:9px; border-radius:99px; background:#eef2f0; overflow:hidden;}
+  .stage-bar-fill{height:100%; border-radius:99px;}
+
+  /* reports */
+  .seg{display:flex; background:var(--green-50); border-radius:12px; padding:3px; margin-bottom:16px;}
+  .seg div{flex:1; text-align:center; padding:8px 0; font-size:12px; font-weight:700; color:var(--sub); border-radius:9px; cursor:pointer;}
+  .seg div.active{background:var(--green-700); color:#fff;}
+  .chart-wrap{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:14px;}
+  .chart-legend{display:flex; gap:8px; margin-bottom:12px;}
+  .chip{font-size:10.5px; font-weight:700; padding:5px 10px; border-radius:99px; background:#eef2f0; color:var(--sub); cursor:pointer;}
+  .chip.active{background:var(--green-700); color:#fff;}
+  .bars{display:flex; align-items:flex-end; gap:8px; height:110px;}
+  .bars .bar{flex:1; background:linear-gradient(180deg,var(--green-600),var(--green-700)); border-radius:5px 5px 0 0;}
+  .bar-labels{display:flex; gap:8px; margin-top:6px;}
+  .bar-labels span{flex:1; text-align:center; font-size:9px; color:var(--sub);}
+  .summary3{display:flex; gap:10px;}
+  .summary3 .box{flex:1; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px; text-align:center;}
+  .summary3 b{display:block; font-size:15px;}
+  .summary3 span{font-size:10px; color:var(--sub);}
+
+  /* goals */
+  .goal-card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 14px; margin-bottom:11px; cursor:pointer; transition:.15s;}
+  .goal-card:hover{border-color:var(--green-600);}
+  .goal-top{display:flex; align-items:center; gap:10px; margin-bottom:9px;}
+  .goal-top b{font-size:13px; flex:1;}
+  .goal-top .goal-val{font-size:11.5px; color:var(--sub); font-weight:700;}
+  .progress-bg{height:8px; border-radius:99px; background:#eef2f0; overflow:hidden;}
+  .progress-fill{height:100%; border-radius:99px; background:var(--green-600);}
+
+  /* profile */
+  .profile-head{display:flex; flex-direction:column; align-items:center; padding:16px 0 20px;}
+  .avatar{width:78px;height:78px;border-radius:50%; background:linear-gradient(135deg,#ffd9c0,#ffb199); display:flex; align-items:center; justify-content:center; font-size:30px; margin-bottom:10px;}
+  .profile-head h3{margin:0; font-size:16px;}
+  .profile-head p{margin:2px 0 0; font-size:12px; color:var(--sub);}
+  .setting-item{
+    display:flex; align-items:center; gap:12px; padding:13px 4px; border-bottom:1px solid var(--line); cursor:pointer; font-size:13.5px; font-weight:600;
+  }
+  .setting-item .ic{width:20px; text-align:center; color:var(--green-700);}
+  .setting-item.logout{color:var(--red);}
+  .setting-item.logout .ic{color:var(--red);}
+  .setting-item .chev{margin-left:auto; color:#c9d2ce;}
+
+  /* success */
+  .success-wrap{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; padding:0 10px;
+  }
+  .success-circle{
+    width:100px;height:100px;border-radius:50%; background:var(--green-600); display:flex; align-items:center; justify-content:center; margin-bottom:22px;
+    box-shadow:0 0 0 10px var(--green-100);
+  }
+  .success-circle svg{width:46px;height:46px;color:#fff;}
+  .success-wrap h2{font-size:21px; margin:0 0 6px;}
+  .success-wrap p{font-size:13px; color:var(--sub); margin:0 0 22px;}
+  .success-stats{display:flex; gap:10px; margin-bottom:24px; width:100%;}
+  .success-stats .box{flex:1; background:var(--green-50); border-radius:14px; padding:12px 8px;}
+  .success-stats b{display:block; font-size:15px;}
+  .success-stats span{font-size:10px; color:var(--sub);}
+
+  .hint{
+    max-width:340px; margin:18px auto 0; text-align:center; font-size:12px; color:var(--sub);
+    background:#fff; border:1px dashed var(--line); padding:10px 14px; border-radius:12px;
+  }
+
+  .hci-panel{
+    margin-top:44px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:26px 26px 20px;
+  }
+  .hci-panel h2{margin:0 0 4px; font-size:19px;}
+  .hci-panel > p{margin:0 0 20px; color:var(--sub); font-size:13px;}
+  .hci-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;}
+  .hci-card{border:1px solid var(--line); border-radius:15px; padding:15px 16px; background:var(--green-50);}
+  .hci-card .hci-ic{
+    width:34px;height:34px;border-radius:10px; background:var(--green-700); color:#fff; display:flex; align-items:center; justify-content:center; margin-bottom:10px; font-size:15px;
+  }
+  .hci-card b{display:block; font-size:13.5px; margin-bottom:4px;}
+  .hci-card p{margin:0; font-size:11.5px; color:var(--sub); line-height:1.5;}
+  .hci-card .where{margin-top:8px; font-size:10.5px; color:var(--green-700); font-weight:700;}
+
+  @media (max-width:760px){
+    .stage{flex-direction:column; align-items:center;}
+    .phone-shell{width:100%; max-width:340px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">♥</div>
+      <div>
+        <h1>Health Tracker — Prototype</h1>
+        <span>Tap elements inside the phone to navigate — just like the real app</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="phone-shell">
+      <div class="notch"></div>
+      <div class="screen">
+
+        <!-- ============ LOGIN ============ -->
+        <div class="screen-view" id="view-login">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <div class="login-hero">
+              <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="60" r="24" fill="#0f5132"/>
+                <path d="M60 190 C60 140 80 110 100 110 C120 110 140 140 140 190" stroke="#16a34a" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <path d="M40 150 L70 120 L95 140 L130 95 L165 130" stroke="#22c55e" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h2 class="title">Welcome Back!</h2>
+            <p class="subtle">Please login to continue</p>
+            <input class="field" id="loginEmail" type="text" placeholder="Email or Phone" autocomplete="username">
+            <div class="field-wrap">
+              <input class="field" id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+              <span class="eye" onclick="togglePassword()">👁</span>
+            </div>
+            <p id="loginError" style="color:var(--red); font-size:11.5px; margin:-6px 0 10px; display:none;">Please enter both email and password.</p>
+            <div class="forgot" onclick="toast('Password reset link sent (demo)')">Forgot Password?</div>
+            <button class="btn-primary" onclick="attemptLogin()">LOGIN</button>
+            <div class="divider-text">or continue with</div>
+            <div class="oauth-row">
+              <button class="oauth-btn" onclick="go('dashboard')">🔵 Google</button>
+              <button class="oauth-btn" onclick="go('dashboard')"> Apple</button>
+            </div>
+            <div class="signup-line">Don't have an account? <b>Sign Up</b></div>
+          </div>
+        </div>
+
+        <!-- ============ DASHBOARD ============ -->
+        <div class="screen-view" id="view-dashboard" style="display:none;">
+          <div class="statusbar"><span>9:30</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <div class="hello-row">
+              <div><h2 id="dashName">Hello, Priya 👋</h2><p>Good morning!</p></div>
+              <div class="bell" onclick="toast('3 new notifications')">🔔</div>
+            </div>
+
+            <div class="summary-card" onclick="go('reports')">
+              <div class="summary-top"><span>Daily Summary</span><span>May 20, 2025</span></div>
+              <div class="ring-row">
+                <svg class="ring" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,.25)" stroke-width="10" fill="none"/>
+                  <circle cx="50" cy="50" r="42" stroke="#ffffff" stroke-width="10" fill="none" stroke-dasharray="264" stroke-dashoffset="66" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+                  <text x="50" y="47" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">7,452</text>
+                  <text x="50" y="62" text-anchor="middle" fill="#fff" font-size="8">/10,000 steps</text>
+                </svg>
+                <div class="mini-stats">
+                  <div>🔥 Calories · 520 kcal</div>
+                  <div>⏱ Active Time · 60 min</div>
+                  <div>📍 Distance · 5.2 km</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-card" onclick="go('heartrate')">
+                <div class="lbl">❤️ Heart Rate</div><div class="val">72 bpm</div><div class="sub2">Normal</div>
+              </div>
+              <div class="stat-card" onclick="go('nutrition')">
+                <div class="lbl">💧 Water Intake</div><div class="val">6/8</div><div class="sub2">Glasses</div>
+              </div>
+              <div class="stat-card" onclick="go('sleep')">
+                <div class="lbl">🌙 Sleep</div><div class="val">7h 45m</div><div class="sub2">Good</div>
+              </div>
+            </div>
+
+            <h3 class="section">Today's Activities</h3>
+            <div class="activity-item" onclick="go('activity')">
+              <div class="a-icon" style="background:#fff3e0;">🚶</div>
+              <div class="a-info"><b>Morning Walk</b><span>30 min · 240 kcal</span></div>
+              <div class="check-badge">✓</div>
+            </div>
+          </div>
+          <div class="bottomnav" id="nav-dashboard"></div>
+        </div>
+
+        <!-- ============ ACTIVITY TRACKING ============ -->
+        <div class="screen-view" id="view-activity" style="display:none;">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <div class="hello-row" style="padding-top:6px;">
+              <h2 style="font-size:18px;">Activity</h2>
+              <div class="bell" onclick="toast('3 new notifications')">🔔</div>
+            </div>
+            <div class="week-row">
+              <div class="day-chip">Mon<span class="num">19</span></div>
+              <div class="day-chip active">Tue<span class="num">20</span></div>
+              <div class="day-chip">Wed<span class="num">21</span></div>
+              <div class="day-chip">Thu<span class="num">22</span></div>
+              <div class="day-chip">Fri<span class="num">23</span></div>
+              <div class="day-chip">Sat<span class="num">24</span></div>
+              <div class="day-chip">Sun<span class="num">25</span></div>
+            </div>
+            <h3 class="section" style="margin-top:0;">Activities</h3>
+            <div class="activity-item" onclick="toast('Morning Walk details (demo)')">
+              <div class="a-icon" style="background:#fff3e0;">🚶</div>
+              <div class="a-info"><b>Morning Walk</b><span>30 min · 3.2 km · 240 kcal</span></div>
+              <div class="a-time">7:30 AM</div>
+            </div>
+            <div class="activity-item" onclick="toast('Cycling details (demo)')">
+              <div class="a-icon" style="background:#e0f0ff;">🚴</div>
+              <div class="a-info"><b>Cycling</b><span>45 min · 12 km · 320 kcal</span></div>
+              <div class="a-time">6:00 PM</div>
+            </div>
+            <div class="activity-item" onclick="toast('Yoga details (demo)')">
+              <div class="a-icon" style="background:#f3e8ff;">🧘</div>
+              <div class="a-info"><b>Yoga</b><span>20 min · 110 kcal</span></div>
+              <div class="a-time">7:30 PM</div>
+            </div>
+            <button class="fab-add" onclick="go('addexercise')">＋ Add Exercise</button>
+          </div>
+          <div class="bottomnav" id="nav-activity"></div>
+        </div>
+
+        <!-- ============ ADD EXERCISE ============ -->
+        <div class="screen-view" id="view-addexercise" style="display:none;">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <div class="header-row">
+              <div class="back-circle" onclick="go('activity')">←</div>
+              <h2>Add Exercise</h2>
+            </div>
+            <div class="type-grid">
+              <div class="type-item active" onclick="selectType(this,'Walking')"><div class="type-circle">🚶</div>Walking</div>
+              <div class="type-item" onclick="selectType(this,'Running')"><div class="type-circle">🏃</div>Running</div>
+              <div class="type-item" onclick="selectType(this,'Cycling')"><div class="type-circle">🚴</div>Cycling</div>
+              <div class="type-item" onclick="selectType(this,'Yoga')"><div class="type-circle">🧘</div>Yoga</div>
+              <div class="type-item" onclick="selectType(this,'Other')"><div class="type-circle">⚙️</div>Other</div>
+            </div>
+            <div class="field-group">
+              <label class="flabel">Activity Type</label>
+              <select class="field" id="exType">
+                <option>Walking</option><option>Running</option><option>Cycling</option><option>Yoga</option><option>Other</option>
+              </select>
+            </div>
+            <div class="field-group"><label class="flabel">Duration (min)</label><input class="field" id="exDuration" type="number" min="0" placeholder="e.g. 30"></div>
+            <div class="field-group"><label class="flabel">Distance (km)</label><input class="field" id="exDistance" type="number" min="0" step="0.1" placeholder="e.g. 3.2"></div>
+            <div class="field-group"><label class="flabel">Calories Burned (kcal)</label><input class="field" id="exCalories" type="number" min="0" placeholder="e.g. 240"></div>
+            <div class="field-group"><label class="flabel">Notes (optional)</label><input class="field" id="exNotes" type="text" placeholder="e.g. Morning walk in the park"></div>
+            <p id="exError" style="color:var(--red); font-size:11.5px; margin:-6px 0 10px; display:none;">Please fill in duration and calories burned.</p>
+            <button class="btn-primary" onclick="attemptSaveExercise()">Save</button>
+          </div>
+        </div>
+
+        <!-- ============ NUTRITION / WATER ============ -->
+        <div class="screen-view" id="view-nutrition" style="display:none;">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <div class="header-row">
+              <div class="back-circle" onclick="go('dashboard')">←</div>
+              <h2>Nutrition &amp; Water</h2>
+            </div>
+            <div class="tab-row">
+              <div class="tab active" onclick="setTab(this)">Nutrition</div>
+              <div class="tab" onclick="setTab(this)">Water</div>
+            </div>
+            <div class="summary-card" style="background:linear-gradient(150deg,#fff,#fff); color:var(--ink); border:1px solid var(--line);" >
+              <div class="summary-top" style="color:var(--sub);"><span>Calorie Progress</span></div>
+              <div class="ring-row">
+                <svg class="ring" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" stroke="#eef2f0" stroke-width="10" fill="none"/>
+                  <circle cx="50" cy="50" r="42" stroke="var(--green-600)" stroke-width="10" fill="none" stroke-dasharray="264" stroke-dashoffset="74" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+                  <text x="50" y="47" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="800">1,450</text>
+                  <text x="50" y="62" text-anchor="middle" fill="var(--sub)" font-size="8">/2,000 kcal</text>
+                </svg>
+                <div class="macro-legend">
+                  <div><span class="dot" style="background:var(--blue);"></span>Carbs · 180g/250g</div>
+                  <div><span class="dot" style="background:#ec4899;"></span>Protein · 70g/100g</div>
+                  <div><span class="dot" style="background:var(--amber);"></span>Fat · 40g/70g</div>
+                </div>
+              </div>
+            </div>
+            <h3 class="section" style="margin-top:0;">Meals</h3>
+            <div class="meal-item" onclick="toast('Breakfast details (demo)')">
+              <div class="a-icon" style="background:#fff3e0;">🍳</div>
+              <div class="a-info"><b>Breakfast</b><span>Oatmeal, Banana, Milk</span></div>
+              <div class="a-time">450 kcal</div>
+            </div>
+            <div class="meal-item" onclick="toast('Lunch details (demo)')">
+              <div class="a-icon" style="background:#e0f0ff;">🍛</div>
+              <div class="a-info"><b>Lunch</b><span>Rice, Dal, Chicken, Salad</span></div>
+              <div class="a-time">650 kcal</div>
+            </div>
+            <div class="meal-item" onclick="toast('Dinner details (demo)')">
+              <div class="a-icon" style="background:#f3e8ff;">🍲</div>
+              <div class="a-info"><b>Dinner</b><span>Soup, Veg, Roti</span></div>
+              <div class="a-time">350 kcal</div>
+            </div>
+          </div>
+          <div class="bottomnav" id="nav-nutrition"></div>
+        </div>
+
+        <!-- ============ SLEEP ============ -->
+        <div class="screen-view" id="view-sleep" style="display:none;">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <h2 style="font-size:18px; margin:10px 2px 4px;">Sleep</h2>
+            <div class="date-nav">
+              <span class="arrow-btn" onclick="toast('Previous day (demo)')">‹</span>
+              <span>May 20, 2025</span>
+              <span class="arrow-btn" onclick="toast('Next day (demo)')">›</span>
+            </div>
+            <div style="display:flex; justify-content:center; margin-bottom:14px;">
+              <svg width="150" height="150" viewBox="0 0 150 150">
+                <circle cx="75" cy="75" r="62" stroke="#eef2f0" stroke-width="12" fill="none"/>
+                <circle cx="75" cy="75" r="62" stroke="var(--blue)" stroke-width="12" fill="none" stroke-dasharray="390" stroke-dashoffset="90" stroke-linecap="round" transform="rotate(-90 75 75)"/>
+                <text x="75" y="70" text-anchor="middle" font-size="20" font-weight="800" fill="var(--ink)">🌙</text>
+                <text x="75" y="92" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">7h 45m</text>
+                <text x="75" y="108" text-anchor="middle" font-size="9" fill="var(--sub)">Sleep Duration · Good</text>
+              </svg>
+            </div>
+            <div class="bar-mini"><span>🛏 Bed Time · 10:30 PM</span><span>⏰ Wake Up · 6:15 AM</span></div>
+            <h3 class="section" style="margin-top:0;">Sleep Stages</h3>
+            <div class="stage-row"><span style="width:70px;">🟣 Deep Sleep</span><div class="stage-bar-bg"><div class="stage-bar-fill" style="width:33%; background:var(--purple);"></div></div><span>2h 30m · 33%</span></div>
+            <div class="stage-row"><span style="width:70px;">🔵 Light Sleep</span><div class="stage-bar-bg"><div class="stage-bar-fill" style="width:55%; background:var(--blue);"></div></div><span>4h 15m · 55%</span></div>
+            <div class="stage-row"><span style="width:70px;">🔴 Awake</span><div class="stage-bar-bg"><div class="stage-bar-fill" style="width:12%; background:var(--red);"></div></div><span>1h 00m · 12%</span></div>
+          </div>
+          <div class="bottomnav" id="nav-sleep"></div>
+        </div>
+
+        <!-- ============ HEART RATE ============ -->
+        <div class="screen-view" id="view-heartrate" style="display:none;">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <div class="header-row">
+              <div class="back-circle" onclick="go('dashboard')">←</div>
+              <h2>Heart Rate</h2>
+            </div>
+            <div style="display:flex; justify-content:center; margin-bottom:10px;">
+              <svg width="150" height="150" viewBox="0 0 150 150">
+                <circle cx="75" cy="75" r="62" stroke="#eef2f0" stroke-width="12" fill="none"/>
+                <circle cx="75" cy="75" r="62" stroke="#ef4444" stroke-width="12" fill="none" stroke-dasharray="390" stroke-dashoffset="120" stroke-linecap="round" transform="rotate(-90 75 75)"/>
+                <text x="75" y="68" text-anchor="middle" font-size="20">❤️</text>
+                <text x="75" y="92" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">72 bpm</text>
+                <text x="75" y="108" text-anchor="middle" font-size="9" fill="var(--sub)">Current · Normal</text>
+              </svg>
+            </div>
+            <div class="stat-row">
+              <div class="stat-card" onclick="toast('Resting heart rate trend (demo)')">
+                <div class="lbl">😴 Resting</div><div class="val">68 bpm</div><div class="sub2">Today</div>
+              </div>
+              <div class="stat-card" onclick="toast('Average heart rate trend (demo)')">
+                <div class="lbl">📊 Average</div><div class="val">74 bpm</div><div class="sub2">Today</div>
+              </div>
+              <div class="stat-card" onclick="toast('Max heart rate trend (demo)')">
+                <div class="lbl">⚡ Max</div><div class="val">118 bpm</div><div class="sub2">During Cycling</div>
+              </div>
+            </div>
+            <h3 class="section">24-Hour Trend</h3>
+            <div class="chart-wrap">
+              <div class="bars">
+                <div class="bar" style="height:55%; background:linear-gradient(180deg,#f87171,#ef4444);"></div>
+                <div class="bar" style="height:48%; background:linear-gradient(180deg,#f87171,#ef4444);"></div>
+                <div class="bar" style="height:52%; background:linear-gradient(180deg,#f87171,#ef4444);"></div>
+                <div class="bar" style="height:70%; background:linear-gradient(180deg,#f87171,#ef4444);"></div>
+                <div class="bar" style="height:95%; background:linear-gradient(180deg,#f87171,#ef4444);"></div>
+                <div class="bar" style="height:78%; background:linear-gradient(180deg,#f87171,#ef4444);"></div>
+                <div class="bar" style="height:60%; background:linear-gradient(180deg,#f87171,#ef4444);"></div>
+              </div>
+              <div class="bar-labels"><span>12AM</span><span>4AM</span><span>8AM</span><span>12PM</span><span>4PM</span><span>8PM</span><span>Now</span></div>
+            </div>
+            <h3 class="section">Zones Today</h3>
+            <div class="stage-row"><span style="width:70px;">🟢 Resting</span><div class="stage-bar-bg"><div class="stage-bar-fill" style="width:45%; background:#22c55e;"></div></div><span>~11h · 45%</span></div>
+            <div class="stage-row"><span style="width:70px;">🔵 Normal</span><div class="stage-bar-bg"><div class="stage-bar-fill" style="width:40%; background:var(--blue);"></div></div><span>~10h · 40%</span></div>
+            <div class="stage-row"><span style="width:70px;">🟠 Elevated</span><div class="stage-bar-bg"><div class="stage-bar-fill" style="width:12%; background:var(--amber);"></div></div><span>~3h · 12%</span></div>
+            <div class="stage-row"><span style="width:70px;">🔴 High</span><div class="stage-bar-bg"><div class="stage-bar-fill" style="width:3%; background:var(--red);"></div></div><span>~40m · 3%</span></div>
+          </div>
+        </div>
+
+        <!-- ============ REPORTS ============ -->
+        <div class="screen-view" id="view-reports" style="display:none;">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <h2 style="font-size:18px; margin:10px 2px 4px;">Reports</h2>
+            <div class="seg" id="reportSeg">
+              <div onclick="setSeg(this,'week')">Week</div><div class="active" onclick="setSeg(this,'month')">Month</div><div onclick="setSeg(this,'year')">Year</div>
+            </div>
+            <div class="chart-wrap">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <b style="font-size:12.5px;">Activity Overview</b><span style="font-size:10.5px; color:var(--sub);" id="reportPeriodLabel">May 2025</span>
+              </div>
+              <div class="chart-legend" id="reportChips">
+                <div class="chip active" onclick="setChip(this,'steps')">Steps</div>
+                <div class="chip" onclick="setChip(this,'calories')">Calories</div>
+                <div class="chip" onclick="setChip(this,'distance')">Distance</div>
+              </div>
+              <div class="bars" id="reportBars"></div>
+              <div class="bar-labels" id="reportLabels"></div>
+            </div>
+            <div class="summary3" id="reportSummary">
+              <div class="box"><b>7,842</b><span>Avg Steps</span></div>
+              <div class="box"><b>12,450</b><span>Total Calories</span></div>
+              <div class="box"><b>45.2 km</b><span>Total Distance</span></div>
+            </div>
+          </div>
+          <div class="bottomnav" id="nav-reports"></div>
+        </div>
+
+        <!-- ============ GOALS ============ -->
+        <div class="screen-view" id="view-goals" style="display:none;">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <h2 style="font-size:18px; margin:10px 2px 14px;">My Goals</h2>
+            <div class="goal-card" onclick="toast('Edit Daily Steps goal (demo)')">
+              <div class="goal-top">🚶 <b>Daily Steps</b><span class="goal-val">7,452 / 10,000</span></div>
+              <div class="progress-bg"><div class="progress-fill" style="width:74%;"></div></div>
+            </div>
+            <div class="goal-card" onclick="toast('Edit Exercise goal (demo)')">
+              <div class="goal-top">🏃 <b>Exercise</b><span class="goal-val">20 / 30 min</span></div>
+              <div class="progress-bg"><div class="progress-fill" style="width:66%;"></div></div>
+            </div>
+            <div class="goal-card" onclick="toast('Edit Water Intake goal (demo)')">
+              <div class="goal-top">💧 <b>Water Intake</b><span class="goal-val">6 / 8 glasses</span></div>
+              <div class="progress-bg"><div class="progress-fill" style="width:75%;"></div></div>
+            </div>
+            <div class="goal-card" onclick="toast('Edit Sleep goal (demo)')">
+              <div class="goal-top">🌙 <b>Sleep</b><span class="goal-val">7h 45m / 8h</span></div>
+              <div class="progress-bg"><div class="progress-fill" style="width:97%;"></div></div>
+            </div>
+          </div>
+          <div class="bottomnav" id="nav-goals"></div>
+        </div>
+
+        <!-- ============ PROFILE ============ -->
+        <div class="screen-view" id="view-profile" style="display:none;">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <div class="profile-head">
+              <div class="avatar">🙂</div>
+              <h3 id="profileName">Priya Sharma</h3>
+              <p id="profileEmail">priya@example.com</p>
+            </div>
+            <div class="setting-item" onclick="toast('Personal Information (demo)')"><span class="ic">👤</span>Personal Information<span class="chev">›</span></div>
+            <div class="setting-item" onclick="go('goals')"><span class="ic">🎯</span>Daily Goals<span class="chev">›</span></div>
+            <div class="setting-item" onclick="toast('Health Reminders (demo)')"><span class="ic">⏰</span>Health Reminders<span class="chev">›</span></div>
+            <div class="setting-item" onclick="toast('Notifications (demo)')"><span class="ic">🔔</span>Notifications<span class="chev">›</span></div>
+            <div class="setting-item" onclick="toast('Connected Devices (demo)')"><span class="ic">⌚</span>Connected Devices<span class="chev">›</span></div>
+            <div class="setting-item" onclick="toast('Privacy & Security (demo)')"><span class="ic">🔒</span>Privacy &amp; Security<span class="chev">›</span></div>
+            <div class="setting-item" onclick="toast('Help & Support (demo)')"><span class="ic">❓</span>Help &amp; Support<span class="chev">›</span></div>
+            <div class="setting-item logout" onclick="go('login')"><span class="ic">⏻</span>Logout</div>
+          </div>
+          <div class="bottomnav" id="nav-profile"></div>
+        </div>
+
+        <!-- ============ SUCCESS ============ -->
+        <div class="screen-view" id="view-success" style="display:none;">
+          <div class="statusbar"><span>9:41</span><span class="icons">📶 📡 🔋</span></div>
+          <div class="screen-body">
+            <div class="success-wrap">
+              <div class="success-circle">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <h2>Great Job!</h2>
+              <p>You are one step closer to a healthier you.</p>
+              <div class="success-stats">
+                <div class="box"><b>7,452</b><span>Steps</span></div>
+                <div class="box"><b>520</b><span>Calories</span></div>
+                <div class="box"><b>60 min</b><span>Active Time</span></div>
+              </div>
+              <button class="btn-primary" onclick="go('dashboard')">Back to Home</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+<div id="toastBox" style="position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); background:#1e293b; color:#fff; padding:10px 18px; border-radius:10px; font-size:12.5px; opacity:0; transition:.25s; pointer-events:none; z-index:999;"></div>
+
+<script>
+const navIcons = {
+  home:'🏠', activity:'📈', reports:'📊', goals:'🎯', profile:'👤'
+};
+const navTabs = [
+  {key:'home', label:'Home', target:'dashboard'},
+  {key:'activity', label:'Activity', target:'activity'},
+  {key:'reports', label:'Reports', target:'reports'},
+  {key:'goals', label:'Goals', target:'goals'},
+  {key:'profile', label:'Profile', target:'profile'},
+];
+const navHosts = ['dashboard','activity','nutrition','sleep','reports','goals','profile'];
+
+function buildBottomNav(hostId){
+  const el = document.getElementById('nav-'+hostId);
+  if(!el) return;
+  el.innerHTML = navTabs.map(t => `
+    <button class="navitem ${t.target===hostId?'active':''}" onclick="go('${t.target}')">
+      <span style="font-size:17px;">${navIcons[t.key]}</span>${t.label}
+    </button>`).join('');
+}
+navHosts.forEach(buildBottomNav);
+
+function go(id){
+  document.querySelectorAll('.screen-view').forEach(v => v.style.display='none');
+  const target = document.getElementById('view-'+id);
+  if(target) target.style.display='flex';
+  target.style.flexDirection = 'column';
+  target.style.height = '100%';
+  const body = target.querySelector('.screen-body');
+  if(body) body.scrollTop = 0;
+}
+
+function togglePassword(){
+  const pw = document.getElementById('loginPassword');
+  pw.type = pw.type === 'password' ? 'text' : 'password';
+}
+
+function deriveNameFromEmail(input){
+  const raw = input.includes('@') ? input.split('@')[0] : input;
+  const cleaned = raw.replace(/[._\-0-9]+/g, ' ').trim();
+  if(!cleaned) return input;
+  return cleaned.split(' ').filter(Boolean).map(w => w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+}
+
+function attemptLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value.trim();
+  const err = document.getElementById('loginError');
+  if(!email || !pass){
+    err.style.display = 'block';
+    toast('Please enter both email and password');
+    return;
+  }
+  err.style.display = 'none';
+  const name = deriveNameFromEmail(email);
+  document.getElementById('dashName').textContent = 'Hello, '+name+' 👋';
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileEmail').textContent = email;
+  go('dashboard');
+}
+
+function selectType(el, name){
+  document.querySelectorAll('.type-item').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const sel = document.getElementById('exType');
+  if(sel) sel.value = name;
+}
+
+function attemptSaveExercise(){
+  const duration = document.getElementById('exDuration').value.trim();
+  const calories = document.getElementById('exCalories').value.trim();
+  const err = document.getElementById('exError');
+  if(!duration || !calories){
+    err.style.display = 'block';
+    toast('Please fill in duration and calories burned');
+    return;
+  }
+  err.style.display = 'none';
+  go('success');
+}
+function setTab(el){
+  el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  toast(el.textContent.trim()+' view (demo)');
+}
+const reportData = {
+  week: {
+    periodLabel:'27 Apr – 3 May',
+    labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    steps:   [65, 82, 48, 91, 70, 40, 76],
+    calories:[58, 76, 42, 88, 65, 35, 70],
+    distance:[55, 80, 38, 92, 62, 30, 74],
+    summary:{ steps:'8,120', calories:'9,340', distance:'32.6 km' }
+  },
+  month: {
+    periodLabel:'May 2025',
+    labels:['1 May','7 May','14 May','21 May','28 May'],
+    steps:   [60, 85, 45, 95, 70],
+    calories:[52, 78, 40, 90, 65],
+    distance:[48, 82, 36, 96, 60],
+    summary:{ steps:'7,842', calories:'12,450', distance:'45.2 km' }
+  },
+  year: {
+    periodLabel:'2025',
+    labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    steps:   [55, 60, 70, 65, 85, 78, 82, 90, 60, 72, 68, 75],
+    calories:[50, 58, 66, 60, 80, 74, 78, 88, 55, 68, 64, 72],
+    distance:[45, 55, 62, 58, 78, 70, 75, 85, 52, 65, 60, 70],
+    summary:{ steps:'7,560', calories:'145,000', distance:'512 km' }
+  }
+};
+let currentPeriod = 'month';
+let currentMetric = 'steps';
+
+function renderReport(){
+  const d = reportData[currentPeriod];
+  const values = d[currentMetric];
+  const bars = document.getElementById('reportBars');
+  const labels = document.getElementById('reportLabels');
+  if(!bars || !labels) return;
+  bars.innerHTML = values.map(v => `<div class="bar" style="height:${v}%;"></div>`).join('');
+  labels.innerHTML = d.labels.map(l => `<span>${l}</span>`).join('');
+  document.getElementById('reportPeriodLabel').textContent = d.periodLabel;
+  const s = document.getElementById('reportSummary');
+  s.innerHTML = `
+    <div class="box"><b>${d.summary.steps}</b><span>Avg Steps</span></div>
+    <div class="box"><b>${d.summary.calories}</b><span>Total Calories</span></div>
+    <div class="box"><b>${d.summary.distance}</b><span>Total Distance</span></div>`;
+}
+
+function setSeg(el, period){
+  el.parentElement.querySelectorAll('div').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentPeriod = period;
+  renderReport();
+}
+function setChip(el, metric){
+  el.parentElement.querySelectorAll('.chip').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentMetric = metric;
+  renderReport();
+}
+
+let toastTimer;
+function toast(msg){
+  const box = document.getElementById('toastBox');
+  box.textContent = msg;
+  box.style.opacity = '1';
+  box.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{
+    box.style.opacity='0';
+    box.style.transform='translateX(-50%) translateY(20px)';
+  }, 1600);
+}
+
+// init
+document.getElementById('view-login').style.display='flex';
+document.getElementById('view-login').style.flexDirection='column';
+document.getElementById('view-login').style.height='100%';
+renderReport();
+</script>
+</body>
+</html>
